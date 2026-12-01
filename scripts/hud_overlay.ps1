@@ -300,7 +300,7 @@ function Update-HudText($data) {
     $quotaVal = $null
     $quotaLabel = '7天'
     if ($gemini -and $gemini.quota) {
-        if ($null -ne $gemini.quota.short_remaining -and -not $gemini.shortExpired -and $gemini.quota.short_remaining -lt $gemini.quota.weekly_remaining) {
+        if ($null -ne $gemini.quota.short_remaining -and -not $gemini.shortExpired -and ($null -eq $gemini.quota.weekly_remaining -or $gemini.quota.short_remaining -lt $gemini.quota.weekly_remaining)) {
             $quotaVal = [double]$gemini.quota.short_remaining
             $quotaLabel = '5h'
         } elseif ($null -ne $gemini.quota.weekly_remaining -and -not $gemini.weeklyExpired) {

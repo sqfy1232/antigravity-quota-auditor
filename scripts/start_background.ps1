@@ -12,8 +12,7 @@ function Ensure-HudStarted {
     if (-not $existing) {
         $data = Join-Path $projectRoot 'data'
         New-Item -ItemType Directory -Path $data -Force | Out-Null
-        $hudProc = Start-Process powershell.exe -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File "{0}"' -f $hudScript) -WindowStyle Hidden -RedirectStandardError (Join-Path $data 'hud-launch-err.log') -PassThru
-        "[{0}] Launched HUD pid={1}" -f (Get-Date -Format o), $hudProc.Id | Set-Content -LiteralPath (Join-Path $data 'hud-launch.log') -Encoding UTF8
+        Start-Process powershell.exe -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File "{0}"' -f $hudScript) -WindowStyle Hidden -RedirectStandardError (Join-Path $data 'hud-launch-err.log') | Out-Null
     }
 }
 
@@ -35,7 +34,27 @@ $listener = Get-NetTCPConnection -LocalPort 4173 -State Listen -ErrorAction Sile
 if ($listener -and -not (Test-Monitor)) { throw 'Port 4173 is already used by a different service.' }
 if ($listener) { return }
 
-$node = (Get-Command node.exe -ErrorAction Stop).Source
+function Resolve-Node24 {
+    $candidates = @()
+    $cmd = Get-Command node.exe -ErrorAction SilentlyContinue
+    if ($cmd) { $candidates += $cmd.Source }
+    $candidates += @(
+        (Join-Path $env:ProgramFiles 'nodejs\node.exe'),
+        (Join-Path ${env:ProgramFiles(x86)} 'nodejs\node.exe'),
+        (Join-Path $env:LocalAppData 'Programs\nodejs\node.exe')
+    )
+    foreach ($exe in ($candidates | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -Unique)) {
+        try {
+            $ver = (& $exe -v 2>$null).Trim()
+            if ($ver -match '^v(\d+)\.' -and [int]$Matches[1] -ge 24) {
+                return $exe
+            }
+        } catch {}
+    }
+    throw 'Node.js >= 24 is required (for built-in node:sqlite). Please install Node.js 24+ from https://nodejs.org/'
+}
+
+$node = Resolve-Node24
 $entry = Join-Path $projectRoot 'src\server.mjs'
 $data = Join-Path $projectRoot 'data'
 New-Item -ItemType Directory -Path $data -Force | Out-Null
