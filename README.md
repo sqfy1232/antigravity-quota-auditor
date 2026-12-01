@@ -1,5 +1,7 @@
 # Antigravity Quota Auditor & Floating HUD (反重力额度监控)
 
+**简体中文** · [English](README.en.md)
+
 一个**零改盘、零注入、零 OAuth 抓取**的 Google Antigravity 本机额度、会话上下文与输出速度监控工具。
 
 ## 为什么做这个项目（低风险改造初衷）
