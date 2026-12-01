@@ -1,0 +1,79 @@
+# Antigravity Quota Auditor & Floating HUD (反重力额度监控)
+
+一个**零改盘、零注入、零 OAuth 抓取**的 Google Antigravity 本机额度、会话上下文与输出速度监控工具。
+
+- **不修改官方 `app.asar`**，不开启 `--remote-debugging-port`，不向 Antigravity 进程注入任何代码；
+- **不读取或转发 Google OAuth Token**，不调用远端 CloudCode 接口，无多号切换或自动保活；
+- 仅以只读方式读取本机 `~/.gemini/antigravity/conversations/*.db` 与本地 `127.0.0.1` 守护进程状态。
+
+---
+
+## 核心功能
+
+### 1. Windows 贴附悬浮条 (`start_hud.bat`)
+- 在 Antigravity 窗口右上角贴附一个轻量置顶小胶囊，实时显示：
+  - **官方剩余额度 %**（5 小时 / 7 天窗口自动择优提示）
+  - **当前会话上下文占用 %**（从本地对话库读取真实上下文与模型上限）
+  - **输出速度 `tok/s`** 与首字延迟（TTFT）
+  - **本机累计 Token 用量**
+- 基于外部 Win32 窗口 API（`GetForegroundWindow` / `DwmGetWindowAttribute`）自动跟随：
+  - Antigravity 切到前台、移动或缩放时自动吸附；
+  - 最小化或切换到其他软件时自动隐藏，且不抢占输入焦点；
+  - 支持左键点击打开完整看板、按住拖动保存相对位置、右键菜单重置或退出。
+
+### 2. 本地网页看板 (`http://127.0.0.1:4173`)
+- **当前活跃会话（本机只读）**：展示当前模型名称、上下文占用、生成速度 `tok/s`、首字耗时与本会话累计 Token。
+- **三个独立额度池**：分别展示 **Gemini 通用池**（Hydrogen、Flash 等）、**Gemini 4 Argon** 与 **Claude / GPT** 的每周剩余、5 小时剩余与重置时间（后台每 5 小时查询一次，离线时保留上次快照）。
+- **Token 校准与每周历史**：结合本地精确时间调用记录估算可用 Token 余量，并支持按日历周查看历史快照、额度变动与配对样本。
+
+---
+
+## 环境要求
+
+- **Node.js >= 24**（使用内置 `node:sqlite`，零第三方 npm 依赖）
+- **Windows 10 / 11**（悬浮条基于原生 PowerShell + WPF；macOS / Linux 可直接运行 `node src/server.mjs` 使用网页看板）
+
+---
+
+## 快速开始
+
+### 启动网页看板（与后台采集）
+双击 `start.bat` 或运行：
+
+```powershell
+npm start
+```
+
+打开浏览器访问 `http://127.0.0.1:4173`（或运行 `npm run app` 以 Edge App 模式打开）。
+
+### 启动桌面悬浮条 + 后台服务
+双击 `start_hud.bat`，或运行：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start_hud.ps1
+```
+
+### 开机自启（Windows 计划任务）
+
+```powershell
+# 注册开机自启（后台服务 + 悬浮条）
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install_autostart.ps1
+
+# 取消开机自启
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/uninstall_autostart.ps1
+```
+
+---
+
+## 运行测试
+
+```powershell
+npm test
+```
+
+---
+
+## 致谢与许可
+
+- 本项目采用 [MIT License](LICENSE) 开源。
+- 会话数据库解析器复用了 [AIUsage](src/vendor/AIUSAGE-LICENSE.txt) 的 MIT 协议代码（`Copyright (c) 2026 juliantanx`）。

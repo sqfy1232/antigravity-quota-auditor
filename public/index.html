@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>反重力额度监控</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Antigravity</span></div>
+      <button id="open-history" class="button" type="button">每周记录</button>
+    </header>
+
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">反重力额度监控</h1>
+      <div class="connection" id="connection" role="status"><span class="dot"></span>正在读取本机额度</div>
+    </section>
+
+    <section id="live-session" class="live-session" aria-label="当前会话状态">
+      <div class="live-head"><span class="live-title">当前活跃会话（本机只读）</span><span id="live-model" class="live-model">等待检测…</span></div>
+      <div class="live-grid">
+        <div class="live-metric"><span class="label">上下文占用</span><strong id="live-context">—</strong><span id="live-context-sub" class="live-sub"></span></div>
+        <div class="live-metric"><span class="label">生成速度</span><strong id="live-speed">—</strong><span id="live-speed-sub" class="live-sub"></span></div>
+        <div class="live-metric"><span class="label">本会话累计</span><strong id="live-session-tokens">—</strong><span id="live-session-sub" class="live-sub"></span></div>
+        <div class="live-metric"><span class="label">本机总用量</span><strong id="live-total-tokens">—</strong><span id="live-total-sub" class="live-sub"></span></div>
+      </div>
+    </section>
+
+    <section id="pools" class="pools" aria-label="三个独立的额度池" aria-busy="true">
+      <p class="loading">正在读取本机额度和 Token 记录…</p>
+    </section>
+
+    <footer class="footer">
+      <p>主界面的 Token 从各池周额度重置时起算，包含本机调用的缓存与思考。日历周总计见「每周记录」。</p>
+      <p>可用 Token 按额度快照前同周期的本机用量换算，适用于相近的用法。变化检测比较相近模型及用量结构，达到样本门槛后才给出幅度。</p>
+      <p id="coverage"></p>
+    </footer>
+  </main>
+
+  <dialog id="history" aria-labelledby="history-title">
+    <header class="dialog-head"><h2 id="history-title">每周记录</h2><form method="dialog"><button class="button" aria-label="关闭每周记录">关闭</button></form></header>
+    <div class="dialog-body">
+      <div class="filters">
+        <label>统计周 <select id="history-week" aria-label="统计周"></select></label>
+        <label>额度池 <select id="history-pool" aria-label="额度池"><option value="">全部</option><option value="gemini">Gemini 通用池</option><option value="argon">Gemini 4 Argon</option><option value="partners">Claude / GPT</option></select></label>
+      </div>
+      <p id="history-status" class="muted" role="status"></p>
+      <div id="history-summary" class="table-wrap"></div>
+      <details id="detail-changes"><summary>额度变动流水</summary><div class="table-wrap" id="history-changes"></div></details>
+      <details id="detail-samples"><summary>估算和对比样本</summary><div class="table-wrap" id="history-samples"></div></details>
+      <details id="detail-calls"><summary>本机 Token 调用记录</summary><div class="table-wrap" id="history-calls"></div></details>
+    </div>
+  </dialog>
+</body>
+</html>

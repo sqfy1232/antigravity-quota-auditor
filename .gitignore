@@ -1,0 +1,13 @@
+# Local runtime databases, logs, and HUD preferences
+data/
+inbox/
+*.db
+*.db-shm
+*.db-wal
+*.log
+hud_prefs.json
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+node_modules/

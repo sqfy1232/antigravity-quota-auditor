@@ -1,0 +1,14 @@
+{
+  "name": "antigravity-quota-auditor",
+  "version": "3.0.0",
+  "description": "Local Antigravity weekly quota and token monitor.",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "app": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/open_app.ps1",
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
