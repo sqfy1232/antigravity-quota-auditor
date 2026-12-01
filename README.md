@@ -4,6 +4,8 @@
 
 一个**零改盘、零注入、零 OAuth 抓取**的 Google Antigravity 本机额度、会话上下文与输出速度监控工具。
 
+![Antigravity 悬浮条实拍效果](assets/hud-preview.png)
+
 ## 为什么做这个项目（低风险改造初衷）
 
 针对近期 Antigravity 服务条款（ToS）风控收紧，直接修改客户端 `app.asar`、提取或复用 Google OAuth Token、多账号自动切换与高频保活均存在较高封号风险。本项目面向**低风险合规自用**场景重新设计：

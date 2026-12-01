@@ -4,6 +4,8 @@
 
 A **zero-modification, zero-injection, no-OAuth** local quota, context window, and token speed monitor for Google Antigravity.
 
+![Antigravity Floating HUD Preview](assets/hud-preview.png)
+
 ## Why This Project Exists (Low-Risk Redesign)
 
 With stricter enforcement of Google Antigravity's Terms of Service (ToS), patching `app.asar`, extracting or reusing Google OAuth tokens, multi-account rotation, and automated keep-alive pinging carry significant account suspension risks. This project is designed strictly for **low-risk, compliant personal monitoring**:
