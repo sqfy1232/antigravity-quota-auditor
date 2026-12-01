@@ -104,3 +104,12 @@ npm test
 - Licensed under the [MIT License](LICENSE).
 - **Conversation DB Parser**: Reuses MIT-licensed parser code from [AIUsage](src/vendor/AIUSAGE-LICENSE.txt) (`Copyright (c) 2026 juliantanx`).
 - **HUD & Telemetry Inspiration**: The compact top-bar pill layout, context window tracking, and `tok/s` calculation using `timeToFirstToken` / `streamingDuration` are inspired by [antigravity-context-viewer](https://github.com/elviscjn-cjn/antigravity-context-viewer) (MIT License), re-implemented here as an external read-only architecture with `app.asar` patching, OAuth scanning, and multi-account switching removed.
+
+---
+
+## Disclaimer
+
+- **Unofficial Project**: This is an independent open-source tool and is not affiliated with, endorsed by, or sponsored by Google or Google Antigravity.
+- **Compliance & Risk**: While this project is intentionally built as a zero-modification, zero-injection, local read-only tool with no OAuth handling to minimize risk, platform Terms of Service (ToS) and enforcement policies may change at any time. Use of any third-party companion tool is at your own risk.
+- **Informational Only**: Displayed metrics such as `tok/s`, context usage, estimated available tokens, and quota drift detection are derived from local records and local read-only endpoints for reference only, and do not represent official quota or billing guarantees.
+- **Provided "As Is"**: Distributed under the MIT License without warranty of any kind; the authors are not liable for upstream client updates or any direct or indirect damages.

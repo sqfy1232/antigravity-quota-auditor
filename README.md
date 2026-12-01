@@ -104,3 +104,12 @@ npm test
 - 本项目采用 [MIT License](LICENSE) 开源。
 - **会话数据库解析**：复用了 [AIUsage](src/vendor/AIUSAGE-LICENSE.txt) 的 MIT 协议解析器代码（`Copyright (c) 2026 juliantanx`）。
 - **UI 指标与遥测思路借鉴**：顶栏紧凑胶囊展示、上下文窗口占用及基于 `timeToFirstToken` / `streamingDuration` 的 `tok/s` 测速思路参考自社区开源项目 [antigravity-context-viewer](https://github.com/elviscjn-cjn/antigravity-context-viewer)（MIT License）；本项目在此基础上改为纯外部只读数据库解析与 Win32 窗口贴附，去除了 `app.asar` 注入、OAuth 扫描与多号切换模块。
+
+---
+
+## 免责声明 (Disclaimer)
+
+- **非官方项目**：本项目为独立开源工具，与 Google 或 Google Antigravity 官方无任何从属、合作或背书关系。
+- **合规与风险提示**：本项目虽以“零改盘、零注入、纯本机只读、无 OAuth 提取”为原则设计以尽可能降低风险，但平台服务条款（ToS）与检测策略可能随时调整，使用任何第三方辅助工具的风险均由使用者自行承担。
+- **数据仅供参考**：本工具展示的 `tok/s`、上下文占比、可用 Token 估算及额度变动检测均基于本机历史记录与本地接口测算，仅供参考，不构成官方配额或计费承诺。
+- **按“现状”提供**：软件按 MIT 协议以“AS IS”方式提供，作者不对因上游客户端版本更新导致的兼容性问题或任何直接/间接损失承担责任。
