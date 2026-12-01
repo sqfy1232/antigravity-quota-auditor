@@ -2,9 +2,13 @@
 
 一个**零改盘、零注入、零 OAuth 抓取**的 Google Antigravity 本机额度、会话上下文与输出速度监控工具。
 
+## 为什么做这个项目（低风险改造初衷）
+
+针对近期 Antigravity 服务条款（ToS）风控收紧，直接修改客户端 `app.asar`、提取或复用 Google OAuth Token、多账号自动切换与高频保活均存在较高封号风险。本项目面向**低风险合规自用**场景重新设计：
+
 - **不修改官方 `app.asar`**，不开启 `--remote-debugging-port`，不向 Antigravity 进程注入任何代码；
 - **不读取或转发 Google OAuth Token**，不调用远端 CloudCode 接口，无多号切换或自动保活；
-- 仅以只读方式读取本机 `~/.gemini/antigravity/conversations/*.db` 与本地 `127.0.0.1` 守护进程状态。
+- 仅以只读方式读取本机 `~/.gemini/antigravity/conversations/*.db` 与本地 `127.0.0.1` 守护进程状态（官方额度默认 5 小时低频查询一次）。
 
 ---
 
@@ -73,7 +77,8 @@ npm test
 
 ---
 
-## 致谢与许可
+## 借鉴、致谢与许可
 
 - 本项目采用 [MIT License](LICENSE) 开源。
-- 会话数据库解析器复用了 [AIUsage](src/vendor/AIUSAGE-LICENSE.txt) 的 MIT 协议代码（`Copyright (c) 2026 juliantanx`）。
+- **会话数据库解析**：复用了 [AIUsage](src/vendor/AIUSAGE-LICENSE.txt) 的 MIT 协议解析器代码（`Copyright (c) 2026 juliantanx`）。
+- **UI 指标与遥测思路借鉴**：顶栏紧凑胶囊展示、上下文窗口占用及基于 `timeToFirstToken` / `streamingDuration` 的 `tok/s` 测速思路参考自社区开源项目 [antigravity-context-viewer](https://github.com/elviscjn-cjn/antigravity-context-viewer)（MIT License）；本项目在此基础上改为纯外部只读数据库解析与 Win32 窗口贴附，去除了 `app.asar` 注入、OAuth 扫描与多号切换模块。
