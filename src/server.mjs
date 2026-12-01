@@ -1,8 +1,9 @@
 import { createServer } from 'node:http';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { POOLS } from './core.mjs';
+import { POOLS, QUOTA_INTERVAL } from './core.mjs';
 import { createDatabase, dashboard, history, hudSummary } from './db.mjs';
 import { readLiveSession } from './live-session.mjs';
 import { createPoller } from './poller.mjs';
@@ -20,9 +21,53 @@ function json(res, code, data) {
   res.end(JSON.stringify(data));
 }
 
+function normalizeQuotaMinutes(raw) {
+  const num = Number(raw);
+  if (!Number.isFinite(num)) return null;
+  if (num === 0) return 0;
+  if (num < 5 || num > 1440) return null;
+  return Math.round(num);
+}
+
+function loadSettings(settingsPath, fallbackMinutes) {
+  if (!settingsPath) return { quotaIntervalMinutes: fallbackMinutes };
+  try {
+    const parsed = JSON.parse(readFileSync(settingsPath, 'utf8'));
+    const minutes = normalizeQuotaMinutes(parsed?.quotaIntervalMinutes);
+    return { quotaIntervalMinutes: minutes ?? fallbackMinutes };
+  } catch {
+    return { quotaIntervalMinutes: fallbackMinutes };
+  }
+}
+
+function saveSettings(settingsPath, settings) {
+  if (!settingsPath) return;
+  mkdirSync(dirname(settingsPath), { recursive: true });
+  writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
+}
+
+async function readJsonBody(req) {
+  const chunks = [];
+  let total = 0;
+  for await (const chunk of req) {
+    total += chunk.length;
+    if (total > 8192) throw new Error('body_too_large');
+    chunks.push(chunk);
+  }
+  const text = Buffer.concat(chunks).toString('utf8').trim();
+  return text ? JSON.parse(text) : {};
+}
+
 export function createAppServer({ dbPath = resolve(root, 'data/quota_monitor.db'), startPoller = true, now = Date.now, readSession = readLiveSession, ...sources } = {}) {
   const db = createDatabase(dbPath);
-  const poller = createPoller(db, { ...sources, now });
+  const settingsPath = dbPath !== ':memory:' ? resolve(dirname(dbPath), 'settings.json') : null;
+  const defaultMinutes = Math.round(QUOTA_INTERVAL / 60_000);
+  let settings = loadSettings(settingsPath, defaultMinutes);
+  const poller = createPoller(db, {
+    ...sources,
+    now,
+    ...(sources.quotaInterval === undefined ? { quotaInterval: settings.quotaIntervalMinutes * 60_000 } : {}),
+  });
   const server = createServer({ headersTimeout: 5000, requestTimeout: 10000 }, async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Content-Security-Policy', "default-src 'self'; frame-ancestors 'none'; base-uri 'none'");
@@ -33,7 +78,8 @@ export function createAppServer({ dbPath = resolve(root, 'data/quota_monitor.db'
       json(res, 403, { error: 'local_access_only' });
       return;
     }
-    if (req.method !== 'GET' && !(req.method === 'POST' && req.url === '/api/quota/refresh')) {
+    const isAllowedPost = req.method === 'POST' && ['/api/quota/refresh', '/api/settings'].includes(req.url);
+    if (req.method !== 'GET' && !isAllowedPost) {
       res.setHeader('Allow', 'GET');
       json(res, 405, { error: 'method_not_allowed' });
       return;
@@ -44,11 +90,21 @@ export function createAppServer({ dbPath = resolve(root, 'data/quota_monitor.db'
         const state = await poller.refreshQuotaNow();
         return json(res, 200, { ok: true, status: state });
       }
+      if (url.pathname === '/api/settings') {
+        if (req.method === 'GET') return json(res, 200, settings);
+        const body = await readJsonBody(req).catch(() => null);
+        const minutes = normalizeQuotaMinutes(body?.quotaIntervalMinutes);
+        if (minutes === null) return json(res, 400, { error: 'invalid_quota_interval_minutes' });
+        settings = { quotaIntervalMinutes: minutes };
+        saveSettings(settingsPath, settings);
+        const state = poller.setQuotaInterval(minutes * 60_000);
+        return json(res, 200, { ok: true, settings, status: state });
+      }
       if (url.pathname === '/api/health') return json(res, 200, app);
-      if (url.pathname === '/api/dashboard') return json(res, 200, dashboard(db, now(), poller.status()));
+      if (url.pathname === '/api/dashboard') return json(res, 200, { ...dashboard(db, now(), poller.status()), settings });
       if (url.pathname === '/api/hud') {
         const session = await readSession().catch(() => null);
-        return json(res, 200, { ...hudSummary(db, now(), poller.status()), session });
+        return json(res, 200, { ...hudSummary(db, now(), poller.status()), settings, session });
       }
       if (url.pathname === '/api/history') {
         const pool = url.searchParams.get('pool');

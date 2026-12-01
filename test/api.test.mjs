@@ -92,6 +92,16 @@ test('quota failures get a prompt retry and recovery resumes 30-minute polling',
   const refreshBody = await refreshRes.json();
   assert.equal(refreshBody.ok, true);
   assert.equal(refreshBody.status.quota, 'connected');
+
+  const setRes = await fetch(`http://127.0.0.1:${server.address().port}/api/settings`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ quotaIntervalMinutes: 15 }),
+  });
+  assert.equal(setRes.status, 200);
+  const setBody = await setRes.json();
+  assert.equal(setBody.settings.quotaIntervalMinutes, 15);
+  assert.equal(setBody.status.nextQuotaCheck, now + 15 * 60_000);
 });
 
 test('/api/hud combines quota pools, usage totals and local session telemetry', async t => {

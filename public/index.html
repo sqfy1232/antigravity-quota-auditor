@@ -13,6 +13,7 @@
       <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Antigravity</span></div>
       <div style="display:flex;gap:8px;">
         <button id="refresh-quota" class="button" type="button">刷新额度</button>
+        <button id="open-settings" class="button" type="button">设置</button>
         <button id="open-history" class="button" type="button">每周记录</button>
       </div>
     </header>
@@ -42,6 +43,25 @@
       <p id="coverage"></p>
     </footer>
   </main>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <header class="dialog-head"><h2 id="settings-title">监控设置</h2><form method="dialog"><button class="button" aria-label="关闭设置">关闭</button></form></header>
+    <div class="dialog-body">
+      <div class="filters">
+        <label>额度自动查询周期
+          <select id="settings-interval" aria-label="额度自动查询周期">
+            <option value="15">每 15 分钟</option>
+            <option value="30">每 30 分钟（默认推荐）</option>
+            <option value="60">每 1 小时</option>
+            <option value="300">每 5 小时</option>
+            <option value="0">仅手动刷新</option>
+          </select>
+        </label>
+        <button id="save-settings" class="button" type="button">保存并生效</button>
+      </div>
+      <p id="settings-status" class="muted">本地会话上下文与 tok/s 每 2 秒只读刷新；官方额度查询通过本机 127.0.0.1 接口低频同步，建议保持 15 分钟以上以降低风控风险。</p>
+    </div>
+  </dialog>
 
   <dialog id="history" aria-labelledby="history-title">
     <header class="dialog-head"><h2 id="history-title">每周记录</h2><form method="dialog"><button class="button" aria-label="关闭每周记录">关闭</button></form></header>

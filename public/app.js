@@ -126,15 +126,17 @@ function renderLiveSession(session, usage) {
 async function refreshDashboard() {
   try {
     const data = await fetchJson('/api/hud');
-    const { pools, status, session, usage } = data;
+    const { pools, status, session, usage, settings } = data;
     renderLiveSession(session, usage);
     const connection = byId('connection');
     connection.dataset.state = status.quota;
     const headline = quotaReasons[status.quotaReason] ?? quotaStates[status.quota] ?? quotaStates.error;
+    const freqText = settings?.quotaIntervalMinutes === 0 ? '仅手动刷新'
+      : settings?.quotaIntervalMinutes ? `每 ${settings.quotaIntervalMinutes} 分钟` : '';
     const next = status.nextQuotaCheck ? `下次 ${formatTime(status.nextQuotaCheck)}` : '';
     const last = status.quota === 'connected' && status.lastQuota ? `更新 ${time.format(status.lastQuota)}` : '';
     connection.innerHTML = `<span class="dot"></span><span>${headline}</span>`
-      + (last || next ? `<span class="last-check">${[last, next].filter(Boolean).join(' · ')}</span>` : '');
+      + (freqText || last || next ? `<span class="last-check">${[freqText, last, next].filter(Boolean).join(' · ')}</span>` : '');
     byId('pools').innerHTML = pools.map(pool => renderCard(pool, status)).join('');
     byId('pools').setAttribute('aria-busy', 'false');
     byId('coverage').textContent = usageStates[status.usage] ?? '';
@@ -196,6 +198,37 @@ byId('refresh-quota').addEventListener('click', async () => {
   } finally {
     btn.disabled = false;
     btn.textContent = '刷新额度';
+  }
+});
+
+byId('open-settings').addEventListener('click', async () => {
+  byId('settings').showModal();
+  try {
+    const s = await fetchJson('/api/settings');
+    byId('settings-interval').value = String(s.quotaIntervalMinutes ?? 30);
+  } catch {}
+});
+
+byId('save-settings').addEventListener('click', async () => {
+  const btn = byId('save-settings');
+  const statusEl = byId('settings-status');
+  const minutes = Number(byId('settings-interval').value);
+  btn.disabled = true;
+  try {
+    const res = await fetch('/api/settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ quotaIntervalMinutes: minutes }),
+    });
+    if (!res.ok) throw new Error('save_failed');
+    statusEl.textContent = minutes === 0
+      ? '已保存：已切换为仅手动刷新额度。'
+      : `已保存：额度自动查询周期已更新为每 ${minutes} 分钟并立即生效。`;
+    await refreshDashboard();
+  } catch {
+    statusEl.textContent = '保存失败，请确认本机服务正在运行。';
+  } finally {
+    btn.disabled = false;
   }
 });
 

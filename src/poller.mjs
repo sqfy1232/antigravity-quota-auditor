@@ -13,20 +13,21 @@ export function createPoller(db, { readQuota = readQuotaSummary, scanUsage = cre
   function refreshQuota() {
     quotaRunning ??= (async () => {
       const startedAt = now();
-      state = { ...state, nextQuotaCheck: startedAt + quotaInterval };
+      state = { ...state, nextQuotaCheck: quotaInterval > 0 ? startedAt + quotaInterval : null };
       try {
         const result = await readQuota();
         const at = now();
         if (result.pools.length) savePoints(db, at, result.pools);
         const activePools = result.pools.filter(pool => pool.weekly).map(pool => pool.poolId);
         const succeeded = result.state === 'connected' && activePools.length > 0;
+        const nextCheck = quotaInterval > 0 ? (succeeded ? startedAt + quotaInterval : at + quotaRetryInterval) : null;
         state = { ...state, quota: result.state, quotaReason: result.reason ?? null, lastCheck: at,
           activePools, lastQuota: activePools.length ? at : state.lastQuota,
-          nextQuotaCheck: succeeded ? startedAt + quotaInterval : at + quotaRetryInterval };
+          nextQuotaCheck: nextCheck };
       } catch {
         const at = now();
         state = { ...state, quota: 'error', quotaReason: 'local_error', activePools: [], lastCheck: at,
-          nextQuotaCheck: at + quotaRetryInterval };
+          nextQuotaCheck: quotaInterval > 0 ? at + quotaRetryInterval : null };
       }
     })().finally(() => { quotaRunning = undefined; });
     return quotaRunning;
@@ -50,7 +51,9 @@ export function createPoller(db, { readQuota = readQuotaSummary, scanUsage = cre
 
   async function tickQuota() {
     await refreshQuota();
-    if (enabled) quotaTimer = setTimeout(tickQuota, Math.max(0, state.nextQuotaCheck - now()));
+    if (enabled && quotaInterval > 0 && state.nextQuotaCheck != null) {
+      quotaTimer = setTimeout(tickQuota, Math.max(0, state.nextQuotaCheck - now()));
+    }
   }
 
   async function tickUsage() {
@@ -64,10 +67,25 @@ export function createPoller(db, { readQuota = readQuotaSummary, scanUsage = cre
       await refreshQuota();
       if (enabled) {
         clearTimeout(quotaTimer);
-        quotaTimer = setTimeout(tickQuota, Math.max(0, state.nextQuotaCheck - now()));
+        if (quotaInterval > 0 && state.nextQuotaCheck != null) {
+          quotaTimer = setTimeout(tickQuota, Math.max(0, state.nextQuotaCheck - now()));
+        }
       }
       return state;
     },
+    setQuotaInterval(nextIntervalMs) {
+      quotaInterval = nextIntervalMs;
+      const base = state.lastCheck ?? now();
+      state = { ...state, nextQuotaCheck: quotaInterval > 0 ? base + quotaInterval : null };
+      if (enabled) {
+        clearTimeout(quotaTimer);
+        if (quotaInterval > 0 && state.nextQuotaCheck != null) {
+          quotaTimer = setTimeout(tickQuota, Math.max(0, state.nextQuotaCheck - now()));
+        }
+      }
+      return state;
+    },
+    getQuotaInterval: () => quotaInterval,
     start() {
       if (enabled) return;
       enabled = true;
