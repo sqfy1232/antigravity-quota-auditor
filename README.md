@@ -41,6 +41,24 @@
 
 ---
 
+## 🤖 让 AI 助手一键帮你安装 (For AI Agents)
+
+如果你正在使用 Antigravity、Claude Code、Codex 等 AI 编程助手，可以直接把下面这句话发给它，让它自动完成下载、验证和启动：
+
+> **复制给 AI 助手：**  
+> `请帮我克隆 https://github.com/sqfy1232/antigravity-quota-auditor.git 到本地，检查 Node.js >= 24 环境并运行 npm test 确认通过，然后帮我启动悬浮条（scripts/start_hud.ps1），并询问我是否需要注册 Windows 开机自启（scripts/install_autostart.ps1）。`
+
+AI 助手执行的核心步骤：
+
+```powershell
+git clone https://github.com/sqfy1232/antigravity-quota-auditor.git
+cd antigravity-quota-auditor
+npm test
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start_hud.ps1
+```
+
+---
+
 ## 快速开始
 
 ### 启动网页看板（与后台采集）

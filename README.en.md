@@ -41,6 +41,24 @@ With stricter enforcement of Google Antigravity's Terms of Service (ToS), patchi
 
 ---
 
+## 🤖 One-Sentence AI Agent Install
+
+If you use Antigravity, Claude Code, Codex, or another AI coding agent, paste this prompt to let it set everything up for you:
+
+> **Copy to your AI Agent:**  
+> `Please clone https://github.com/sqfy1232/antigravity-quota-auditor.git, verify Node.js >= 24 and run npm test, start the floating HUD (scripts/start_hud.ps1), and ask me if I want to enable Windows autostart (scripts/install_autostart.ps1).`
+
+Core commands for the agent:
+
+```powershell
+git clone https://github.com/sqfy1232/antigravity-quota-auditor.git
+cd antigravity-quota-auditor
+npm test
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start_hud.ps1
+```
+
+---
+
 ## Quick Start
 
 ### Start Web Dashboard & Background Collector
