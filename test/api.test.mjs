@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createAppServer } from '../src/server.mjs';
 
-test('automatic collection serves three pools, preserves last data on disconnect and answers local history', async t => {
+test('automatic collection serves two pools, preserves last data on disconnect and answers local history', async t => {
   const now = Date.parse('2026-11-18T06:00:00Z');
   let online = true;
   let firstScan = true;
@@ -11,7 +11,6 @@ test('automatic collection serves three pools, preserves last data on disconnect
     readQuota: async () => online ? {
       state: 'connected', pools: [
         { poolId: 'gemini', weekly: { remaining: 87, resetsAt: now + 7_200_000 }, short: { remaining: 95, resetsAt: now + 3600_000 } },
-        { poolId: 'argon', weekly: { remaining: 100, resetsAt: now + 7_200_000 } },
         { poolId: 'partners', weekly: { remaining: 42, resetsAt: now + 7_200_000 } },
       ],
     } : { state: 'offline', pools: [] },
@@ -29,7 +28,7 @@ test('automatic collection serves three pools, preserves last data on disconnect
   await server.pollOnce();
   const current = await get('/api/dashboard');
   assert.equal(current.status.quota, 'connected');
-  assert.deepEqual(current.pools.map(p => p.quota.weekly_remaining), [87, 100, 42]);
+  assert.deepEqual(current.pools.map(p => p.quota.weekly_remaining), [87, 42]);
   assert.equal(current.pools[0].quota.short_remaining, 95);
   assert.equal(current.pools[0].tokens.total, 6500);
   assert.equal(current.pools[0].availableTokens, null);
@@ -66,10 +65,10 @@ test('local Token scans continue while the five-hour quota request waits', { tim
   assert.equal(quotas, 1);
   assert.equal(data.status.usage, 'ready');
   assert.equal(data.status.quota, 'starting');
-  assert.ok(data.status.nextQuotaCheck > Date.now() + 29 * 60_000);
+  assert.ok(data.status.nextQuotaCheck > Date.now() + 14 * 60_000);
 });
 
-test('quota failures get a prompt retry and recovery resumes 30-minute polling', async t => {
+test('quota failures get a prompt retry and recovery resumes 15-minute polling', async t => {
   let now = Date.parse('2026-11-18T08:00:00Z');
   let attempts = 0;
   const server = createAppServer({ dbPath: ':memory:', startPoller: false, now: () => now,
@@ -85,7 +84,7 @@ test('quota failures get a prompt retry and recovery resumes 30-minute polling',
   now = first.nextQuotaCheck;
   const recovered = await server.pollOnce();
   assert.equal(recovered.quota, 'connected');
-  assert.equal(recovered.nextQuotaCheck, now + 30 * 60_000);
+  assert.equal(recovered.nextQuotaCheck, now + 15 * 60_000);
 
   const refreshRes = await fetch(`http://127.0.0.1:${server.address().port}/api/quota/refresh`, { method: 'POST' });
   assert.equal(refreshRes.status, 200);
@@ -96,12 +95,12 @@ test('quota failures get a prompt retry and recovery resumes 30-minute polling',
   const setRes = await fetch(`http://127.0.0.1:${server.address().port}/api/settings`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ quotaIntervalMinutes: 15 }),
+    body: JSON.stringify({ quotaIntervalMinutes: 3 }),
   });
   assert.equal(setRes.status, 200);
   const setBody = await setRes.json();
-  assert.equal(setBody.settings.quotaIntervalMinutes, 15);
-  assert.equal(setBody.status.nextQuotaCheck, now + 15 * 60_000);
+  assert.equal(setBody.settings.quotaIntervalMinutes, 3);
+  assert.equal(setBody.status.nextQuotaCheck, now + 3 * 60_000);
 });
 
 test('/api/hud combines quota pools, usage totals and local session telemetry', async t => {

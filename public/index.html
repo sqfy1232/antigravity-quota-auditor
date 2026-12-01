@@ -33,7 +33,7 @@
       </div>
     </section>
 
-    <section id="pools" class="pools" aria-label="三个独立的额度池" aria-busy="true">
+    <section id="pools" class="pools" aria-label="两个独立的额度池" aria-busy="true">
       <p class="loading">正在读取本机额度和 Token 记录…</p>
     </section>
 
@@ -50,16 +50,17 @@
       <div class="filters">
         <label>额度自动查询周期
           <select id="settings-interval" aria-label="额度自动查询周期">
-            <option value="15">每 15 分钟</option>
-            <option value="30">每 30 分钟（默认推荐）</option>
-            <option value="60">每 1 小时</option>
-            <option value="300">每 5 小时</option>
+            <option value="3">每 3 分钟</option>
+            <option value="5">每 5 分钟</option>
+            <option value="10">每 10 分钟</option>
+            <option value="15">每 15 分钟（默认推荐）</option>
+            <option value="30">每 30 分钟</option>
             <option value="0">仅手动刷新</option>
           </select>
         </label>
         <button id="save-settings" class="button" type="button">保存并生效</button>
       </div>
-      <p id="settings-status" class="muted">本地会话上下文与 tok/s 每 2 秒只读刷新；官方额度查询通过本机 127.0.0.1 接口低频同步，建议保持 15 分钟以上以降低风控风险。</p>
+      <p id="settings-status" class="muted">本地会话上下文与 tok/s 每 2 秒只读刷新；官方额度查询通过本机 127.0.0.1 接口同步，可在 3–30 分钟或仅手动间自由切换。</p>
     </div>
   </dialog>
 
@@ -68,7 +69,7 @@
     <div class="dialog-body">
       <div class="filters">
         <label>统计周 <select id="history-week" aria-label="统计周"></select></label>
-        <label>额度池 <select id="history-pool" aria-label="额度池"><option value="">全部</option><option value="gemini">Gemini 通用池</option><option value="argon">Gemini 4 Argon</option><option value="partners">Claude / GPT</option></select></label>
+        <label>额度池 <select id="history-pool" aria-label="额度池"><option value="">全部</option><option value="gemini">Gemini 通用池</option><option value="partners">Claude / GPT</option></select></label>
       </div>
       <p id="history-status" class="muted" role="status"></p>
       <div id="history-summary" class="table-wrap"></div>

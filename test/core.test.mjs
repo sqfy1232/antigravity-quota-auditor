@@ -15,11 +15,11 @@ test('official weekly and 5-hour buckets stay independent and explicit zero is p
   ];
   const result = parseQuotaSummary({ response: { groups: [{ buckets }] } });
   assert.deepEqual(result.map(p => [p.poolId, p.weekly?.remaining, p.short?.remaining]), [
-    ['gemini', 95, 55], ['argon', 100, undefined], ['partners', 0, undefined],
+    ['gemini', 95, 55], ['partners', 0, undefined],
   ]);
   assert.equal(classifyModel('Gemini 4 Hydrogen (High)'), 'gemini');
   assert.equal(classifyModel('gemini-3.8-flash'), 'gemini');
-  assert.equal(classifyModel('Gemini 4 Argon (Medium)'), 'argon');
+  assert.equal(classifyModel('Gemini 4 Argon (Medium)'), 'gemini');
   assert.equal(classifyModel('gpt-oss-120b'), 'partners');
   assert.equal(classifyModel('Orchestrator (Argon)'), null);
 });
@@ -51,7 +51,7 @@ test('weekly SQLite history records deduplicated call totals and independent dri
 
   for (const [id, model, oldTokens, newTokens] of [
     ['gemini', 'gemini-4-hydrogen', 10000, 15000],
-    ['argon', 'gemini-4-argon', 10000, 6000],
+    ['partners', 'claude-opus-4-6', 10000, 6000],
   ]) {
     for (const [day, tokens] of [[base - 7 * DAY, oldTokens], [base, newTokens]]) {
       const rows = [];
@@ -74,8 +74,8 @@ test('weekly SQLite history records deduplicated call totals and independent dri
   assert.equal(data.pools[0].tokens.calls, 3);
   assert.equal(data.pools[0].tokens.total, 45000);
   assert.equal(data.pools[0].availableTokens, null);
-  assert.deepEqual(data.pools.map(p => [p.calibration.status, p.calibration.change]), [['up', 50], ['down', -40], ['pending', null]]);
-  const past = history(db, until, getWeek(base - 7 * DAY).key, 'argon');
+  assert.deepEqual(data.pools.map(p => [p.calibration.status, p.calibration.change]), [['up', 50], ['down', -40]]);
+  const past = history(db, until, getWeek(base - 7 * DAY).key, 'partners');
   assert.equal(past.pools.length, 1);
   assert.equal(past.pools[0].tokens.total, 30000);
   assert.equal(past.samples.length, 3);
@@ -98,14 +98,14 @@ test('dashboard counts precise calls from each quota reset and preserves the cal
     cached: 0, output: 0, thinking: 0 })), true);
   savePoints(db, snapshot, [
     { poolId: 'gemini', weekly: { remaining: 95, resetsAt: nextReset }, short: { remaining: 88, resetsAt: now - 1 } },
-    { poolId: 'argon', weekly: { remaining: 100, resetsAt: snapshot + 7 * DAY } },
+    { poolId: 'partners', weekly: { remaining: 100, resetsAt: snapshot + 7 * DAY } },
   ]);
-  const [gemini, argon] = dashboard(db, now, {}).pools;
+  const [gemini, partners] = dashboard(db, now, {}).pools;
   assert.deepEqual(gemini.cycle, { start: reset, end: nextReset });
   assert.equal(gemini.cycleTokens.calls, 2);
   assert.equal(gemini.cycleTokens.total, 3500);
   assert.equal(gemini.shortExpired, true);
-  assert.equal(argon.cycleTokens, null);
+  assert.equal(partners.cycleTokens, null);
   assert.equal(history(db, now, getWeek(now).key, 'gemini').pools[0].tokens.total, 12900);
 
   const expired = dashboard(db, nextReset, {}).pools[0];

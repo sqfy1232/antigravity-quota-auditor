@@ -307,23 +307,25 @@ function Update-HudText($data) {
     }
 
     $gemini = $data.pools | Where-Object { $_.id -eq 'gemini' } | Select-Object -First 1
-    $quotaVal = $null
-    $quotaLabel = '7天'
+    $shortVal = $null
+    $weeklyVal = $null
     if ($gemini -and $gemini.quota) {
-        if ($null -ne $gemini.quota.short_remaining -and -not $gemini.shortExpired -and ($null -eq $gemini.quota.weekly_remaining -or $gemini.quota.short_remaining -lt $gemini.quota.weekly_remaining)) {
-            $quotaVal = [double]$gemini.quota.short_remaining
-            $quotaLabel = '5h'
-        } elseif ($null -ne $gemini.quota.weekly_remaining -and -not $gemini.weeklyExpired) {
-            $quotaVal = [double]$gemini.quota.weekly_remaining
-            $quotaLabel = '7天'
-        } elseif ($null -ne $gemini.quota.weekly_remaining) {
-            $quotaVal = [double]$gemini.quota.weekly_remaining
-            $quotaLabel = '快照'
+        if ($null -ne $gemini.quota.short_remaining -and -not $gemini.shortExpired) {
+            $shortVal = [double]$gemini.quota.short_remaining
+        }
+        if ($null -ne $gemini.quota.weekly_remaining) {
+            $weeklyVal = [double]$gemini.quota.weekly_remaining
         }
     }
-    if ($null -ne $quotaVal) {
-        $quotaText.Text = Format-Pct $quotaVal
-        $quotaSubText.Text = $quotaLabel
+    if ($null -ne $shortVal -and $null -ne $weeklyVal) {
+        $quotaText.Text = "5h $(Format-Pct $shortVal)"
+        $quotaSubText.Text = "· 7天 $(Format-Pct $weeklyVal)"
+    } elseif ($null -ne $shortVal) {
+        $quotaText.Text = "5h $(Format-Pct $shortVal)"
+        $quotaSubText.Text = ''
+    } elseif ($null -ne $weeklyVal) {
+        $quotaText.Text = "7天 $(Format-Pct $weeklyVal)"
+        $quotaSubText.Text = $(if ($gemini.weeklyExpired) { '快照' } else { '' })
     } else {
         $quotaText.Text = '—%'
         $quotaSubText.Text = ''

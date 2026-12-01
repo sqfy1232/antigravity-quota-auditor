@@ -12,7 +12,7 @@ With stricter enforcement of Google Antigravity's Terms of Service (ToS), patchi
 
 - **No `app.asar` modification**, no `--remote-debugging-port`, and no code/DOM injection into Antigravity processes.
 - **No Google OAuth token extraction or forwarding**, no remote CloudCode API calls, no multi-account switching, and no automated keep-alive requests.
-- Reads only local `~/.gemini/antigravity/conversations/*.db` files (`readOnly: true`) and the local `127.0.0.1` daemon status (official quota syncs every 30 minutes automatically, plus on-demand manual refresh from the dashboard or HUD menu).
+- Reads only local `~/.gemini/antigravity/conversations/*.db` files (`readOnly: true`) and the local `127.0.0.1` daemon status (official quota syncs every 15 minutes by default, configurable to 3 / 5 / 10 / 15 / 30 min or manual-only in Settings).
 
 ---
 
@@ -20,7 +20,7 @@ With stricter enforcement of Google Antigravity's Terms of Service (ToS), patchi
 
 ### 1. Windows Anchored Floating HUD (`start_hud.bat`)
 - Attaches a lightweight, always-on-top pill overlay to the top-right corner of the Antigravity window, showing:
-  - **Remaining Quota %** (5-hour / 7-day window)
+  - **Remaining Quota %** (both 5-hour and 7-day windows)
   - **Active Session Context %** (actual context usage & model limit from local conversation DBs)
   - **Output Speed (`tok/s`)** & Time to First Token (TTFT)
   - **Cumulative Local Token Usage**
@@ -31,7 +31,7 @@ With stricter enforcement of Google Antigravity's Terms of Service (ToS), patchi
 
 ### 2. Local Web Dashboard (`http://127.0.0.1:4173`)
 - **Live Session Card (Read-Only)**: Displays the active model name, context usage, generation speed (`tok/s`), TTFT, and session token total.
-- **Three Independent Quota Pools**: Tracks **Gemini General** (Hydrogen, Flash, etc.), **Gemini 4 Argon**, and **Claude / GPT** weekly remaining %, 5-hour remaining %, and reset times (auto-syncs every 30 minutes with manual refresh support, preserving the last snapshot when offline).
+- **Two Independent Quota Pools**: Tracks **Gemini General** (Hydrogen, Flash, etc.) and **Claude / GPT** weekly remaining %, 5-hour remaining %, and reset times (configurable 3–30 min polling or manual refresh in Settings, preserving the last snapshot when offline).
 - **Token Calibration & Weekly History**: Estimates available tokens from local exact-timestamp calls and provides per-week history, quota change logs, and paired calibration samples.
 
 ---

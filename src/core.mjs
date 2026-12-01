@@ -1,20 +1,18 @@
 export const DAY = 86_400_000;
 export const HOUR = 3_600_000;
 export const SAMPLE_WINDOW = 10 * 60_000;
-export const QUOTA_INTERVAL = 30 * 60_000;
+export const QUOTA_INTERVAL = 15 * 60_000;
 export const MAX_QUOTA_SAMPLE_GAP = 6 * HOUR;
-export const isQuotaSampleInterval = elapsed => elapsed >= 25 * 60_000 && elapsed <= MAX_QUOTA_SAMPLE_GAP;
+export const isQuotaSampleInterval = elapsed => elapsed >= 2 * 60_000 && elapsed <= MAX_QUOTA_SAMPLE_GAP;
 export const POOLS = [
   { id: 'gemini', name: 'Gemini 通用池', models: 'Hydrogen · Flash', weeklyBucket: 'gemini-weekly', shortBucket: 'gemini-5h' },
-  { id: 'argon', name: 'Gemini 4 Argon', models: 'Argon 独立额度', weeklyBucket: 'gemini-argon-wtu-weekly' },
   { id: 'partners', name: 'Claude / GPT', models: 'Claude Opus · Sonnet · GPT', weeklyBucket: '3p-weekly', shortBucket: '3p-5h' },
 ];
 
 export function classifyModel(model) {
   const name = String(model ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-  if (/^gemini-4-argon(?:-|$)/.test(name)) return 'argon';
   if (/^(?:claude-|gpt-)/.test(name)) return 'partners';
-  if (/^gemini-.*(?:hydrogen|flash|pro)(?:-|$)/.test(name) && !name.includes('orchestrator')) return 'gemini';
+  if (/^gemini-.*(?:hydrogen|flash|pro|argon)(?:-|$)/.test(name) && !name.includes('orchestrator')) return 'gemini';
   return null;
 }
 

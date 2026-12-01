@@ -25,7 +25,7 @@ function normalizeQuotaMinutes(raw) {
   const num = Number(raw);
   if (!Number.isFinite(num)) return null;
   if (num === 0) return 0;
-  if (num < 5 || num > 1440) return null;
+  if (num < 3 || num > 1440) return null;
   return Math.round(num);
 }
 

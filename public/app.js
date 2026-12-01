@@ -8,7 +8,7 @@ const html = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&
 const formatPct = value => value == null ? '—' : value > 0 && value < 0.01 ? '&lt;0.01%' : `${percent.format(value)}%`;
 const signed = value => `${value > 0 ? '+' : value < 0 ? '−' : ''}${percent.format(Math.abs(value))}%`;
 const formatTime = value => value ? datetime.format(value) : '—';
-const poolNames = { gemini: 'Gemini 通用池', argon: 'Gemini 4 Argon', partners: 'Claude / GPT' };
+const poolNames = { gemini: 'Gemini 通用池', partners: 'Claude / GPT' };
 
 async function fetchJson(url) {
   const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
