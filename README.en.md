@@ -12,7 +12,7 @@ With stricter enforcement of Google Antigravity's Terms of Service (ToS), patchi
 
 - **No `app.asar` modification**, no `--remote-debugging-port`, and no code/DOM injection into Antigravity processes.
 - **No Google OAuth token extraction or forwarding**, no remote CloudCode API calls, no multi-account switching, and no automated keep-alive requests.
-- Reads only local `~/.gemini/antigravity/conversations/*.db` files (`readOnly: true`) and the local `127.0.0.1` daemon status (with official quota polled only once every 5 hours).
+- Reads only local `~/.gemini/antigravity/conversations/*.db` files (`readOnly: true`) and the local `127.0.0.1` daemon status (official quota syncs every 30 minutes automatically, plus on-demand manual refresh from the dashboard or HUD menu).
 
 ---
 
@@ -31,7 +31,7 @@ With stricter enforcement of Google Antigravity's Terms of Service (ToS), patchi
 
 ### 2. Local Web Dashboard (`http://127.0.0.1:4173`)
 - **Live Session Card (Read-Only)**: Displays the active model name, context usage, generation speed (`tok/s`), TTFT, and session token total.
-- **Three Independent Quota Pools**: Tracks **Gemini General** (Hydrogen, Flash, etc.), **Gemini 4 Argon**, and **Claude / GPT** weekly remaining %, 5-hour remaining %, and reset times (preserves last snapshot when offline).
+- **Three Independent Quota Pools**: Tracks **Gemini General** (Hydrogen, Flash, etc.), **Gemini 4 Argon**, and **Claude / GPT** weekly remaining %, 5-hour remaining %, and reset times (auto-syncs every 30 minutes with manual refresh support, preserving the last snapshot when offline).
 - **Token Calibration & Weekly History**: Estimates available tokens from local exact-timestamp calls and provides per-week history, quota change logs, and paired calibration samples.
 
 ---

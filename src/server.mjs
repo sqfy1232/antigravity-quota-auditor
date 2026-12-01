@@ -33,13 +33,17 @@ export function createAppServer({ dbPath = resolve(root, 'data/quota_monitor.db'
       json(res, 403, { error: 'local_access_only' });
       return;
     }
-    if (req.method !== 'GET') {
+    if (req.method !== 'GET' && !(req.method === 'POST' && req.url === '/api/quota/refresh')) {
       res.setHeader('Allow', 'GET');
       json(res, 405, { error: 'method_not_allowed' });
       return;
     }
     try {
       const url = new URL(req.url, `http://${host}`);
+      if (req.method === 'POST' && url.pathname === '/api/quota/refresh') {
+        const state = await poller.refreshQuotaNow();
+        return json(res, 200, { ok: true, status: state });
+      }
       if (url.pathname === '/api/health') return json(res, 200, app);
       if (url.pathname === '/api/dashboard') return json(res, 200, dashboard(db, now(), poller.status()));
       if (url.pathname === '/api/hud') {

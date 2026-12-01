@@ -180,6 +180,15 @@ $miOpen.Add_Click({
         Start-Process 'http://127.0.0.1:4173'
     }
 })
+$miRefresh = New-Object System.Windows.Controls.MenuItem
+$miRefresh.Header = '立即刷新额度'
+$miRefresh.Add_Click({
+    try {
+        $refreshUrl = $ApiUrl -replace '/api/hud$', '/api/quota/refresh'
+        $null = $httpClient.PostAsync($refreshUrl, [System.Net.Http.StringContent]::new(''))
+        $script:lastFetchAt = [DateTime]::MinValue
+    } catch {}
+})
 $miReset = New-Object System.Windows.Controls.MenuItem
 $miReset.Header = '重置默认贴附位置'
 $miReset.Add_Click({
@@ -193,6 +202,7 @@ $miExit.Add_Click({
     $window.Close()
 })
 [void]$ctxMenu.Items.Add($miOpen)
+[void]$ctxMenu.Items.Add($miRefresh)
 [void]$ctxMenu.Items.Add($miReset)
 [void]$ctxMenu.Items.Add((New-Object System.Windows.Controls.Separator))
 [void]$ctxMenu.Items.Add($miExit)

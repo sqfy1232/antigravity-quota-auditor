@@ -1,9 +1,9 @@
 export const DAY = 86_400_000;
 export const HOUR = 3_600_000;
 export const SAMPLE_WINDOW = 10 * 60_000;
-export const QUOTA_INTERVAL = 5 * HOUR;
+export const QUOTA_INTERVAL = 30 * 60_000;
 export const MAX_QUOTA_SAMPLE_GAP = 6 * HOUR;
-export const isQuotaSampleInterval = elapsed => elapsed >= 50 * 60_000 && elapsed <= MAX_QUOTA_SAMPLE_GAP;
+export const isQuotaSampleInterval = elapsed => elapsed >= 25 * 60_000 && elapsed <= MAX_QUOTA_SAMPLE_GAP;
 export const POOLS = [
   { id: 'gemini', name: 'Gemini 通用池', models: 'Hydrogen · Flash', weeklyBucket: 'gemini-weekly', shortBucket: 'gemini-5h' },
   { id: 'argon', name: 'Gemini 4 Argon', models: 'Argon 独立额度', weeklyBucket: 'gemini-argon-wtu-weekly' },

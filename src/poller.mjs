@@ -60,6 +60,14 @@ export function createPoller(db, { readQuota = readQuotaSummary, scanUsage = cre
 
   return {
     async pollOnce() { await Promise.all([refreshQuota(), refreshUsage()]); return state; },
+    async refreshQuotaNow() {
+      await refreshQuota();
+      if (enabled) {
+        clearTimeout(quotaTimer);
+        quotaTimer = setTimeout(tickQuota, Math.max(0, state.nextQuotaCheck - now()));
+      }
+      return state;
+    },
     start() {
       if (enabled) return;
       enabled = true;

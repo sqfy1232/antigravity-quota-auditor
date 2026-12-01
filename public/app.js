@@ -186,6 +186,19 @@ async function refreshHistory() {
   }
 }
 
+byId('refresh-quota').addEventListener('click', async () => {
+  const btn = byId('refresh-quota');
+  btn.disabled = true;
+  btn.textContent = '刷新中…';
+  try {
+    await fetch('/api/quota/refresh', { method: 'POST' });
+    await refreshDashboard();
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '刷新额度';
+  }
+});
+
 byId('open-history').addEventListener('click', () => {
   byId('history').showModal();
   void refreshHistory();

@@ -66,10 +66,10 @@ test('local Token scans continue while the five-hour quota request waits', { tim
   assert.equal(quotas, 1);
   assert.equal(data.status.usage, 'ready');
   assert.equal(data.status.quota, 'starting');
-  assert.ok(data.status.nextQuotaCheck > Date.now() + 299 * 60_000);
+  assert.ok(data.status.nextQuotaCheck > Date.now() + 29 * 60_000);
 });
 
-test('quota failures get a prompt retry and recovery resumes five-hour polling', async t => {
+test('quota failures get a prompt retry and recovery resumes 30-minute polling', async t => {
   let now = Date.parse('2026-11-18T08:00:00Z');
   let attempts = 0;
   const server = createAppServer({ dbPath: ':memory:', startPoller: false, now: () => now,
@@ -85,7 +85,13 @@ test('quota failures get a prompt retry and recovery resumes five-hour polling',
   now = first.nextQuotaCheck;
   const recovered = await server.pollOnce();
   assert.equal(recovered.quota, 'connected');
-  assert.equal(recovered.nextQuotaCheck, now + 5 * 60 * 60_000);
+  assert.equal(recovered.nextQuotaCheck, now + 30 * 60_000);
+
+  const refreshRes = await fetch(`http://127.0.0.1:${server.address().port}/api/quota/refresh`, { method: 'POST' });
+  assert.equal(refreshRes.status, 200);
+  const refreshBody = await refreshRes.json();
+  assert.equal(refreshBody.ok, true);
+  assert.equal(refreshBody.status.quota, 'connected');
 });
 
 test('/api/hud combines quota pools, usage totals and local session telemetry', async t => {
